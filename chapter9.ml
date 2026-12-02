@@ -861,3 +861,52 @@ module LazyListImpl : LazyList = struct
     else
       filter p (Lazy.force t)
 end
+
+
+(********************************************************************
+ * exercise: parray updates
+ ********************************************************************)
+
+(* Both c and e represent [|4; 7|]. The two updates affect different
+   indices, so either order gives the same abstract array. *)
+
+(********************************************************************
+ * exercise: parray rebase
+ ********************************************************************)
+
+(* With c primary, the version tree is:
+
+     e --> d --> a --> b --> c
+
+   The contents of the nodes are:
+
+     e: Diff (0, 4, d)
+     d: Diff (1, 7, a)
+     a: Diff (0, 0, b)
+     b: Diff (1, 0, c)
+     c: Base [|4; 7|]
+
+   For example, b represents [|4; 0|]. Its diff restores the 0 at
+   index 1 that was overwritten when c was created.
+
+   The call get c 1 returns 7 and reverses no links, because c is
+   already primary. If the next call is get e 1 instead, it also
+   returns 7, but it reverses all four links on the path from e to c. *)
+
+(********************************************************************
+ * exercise: parray efficiency
+ ********************************************************************)
+
+ (* 1. The first call to get first 0 reverses no links. Each of the
+      remaining 2n - 1 calls switches to the opposite end of the path,
+      reversing n links. The total is n(2n - 1) link reversals, and
+      the total time is Θ(n^2 ).
+
+   2. All n reads from first find it primary. The first read from last
+      reverses n links, and last stays primary for the remaining reads.
+      The total is n link reversals. Together with the constant work
+      for each of the 2n calls, the total time is Θ(n).
+
+   Without rebasing, first is the base, and the first diff examined
+   when reading last already holds the value for index 0. Every read
+   therefore takes constant time. Both sequences take Θ(n) time. *)
