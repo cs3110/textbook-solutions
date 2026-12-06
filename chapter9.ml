@@ -910,3 +910,42 @@ end
    Without rebasing, first is the base, and the first diff examined
    when reading last already holds the value for index 0. Every read
    therefore takes constant time. Both sequences take Θ(n) time. *)
+
+(********************************************************************
+ * exercise: real-time queue trace
+ ********************************************************************)
+
+(*
+   Operation         | Outbox in dequeue order | Inbox in list order | Backlog head
+   ------------------|-------------------------|---------------------|-------------
+   Start with empty  | []                      | []                  | Empty
+   Enqueue 1         | [1]                     | []                  | 1
+   Enqueue 2         | [1]                     | [2]                 | Empty
+   Enqueue 3         | [1; 2; 3]               | []                  | 1
+   front             | [1; 2; 3]               | []                  | 1
+   Dequeue           | [2; 3]                  | []                  | 2
+   Enqueue 4         | [2; 3]                  | [4]                 | 3
+   Dequeue           | [3]                     | [4]                 | Empty
+   Dequeue           | [4]                     | []                  | 4
+*)
+
+(********************************************************************
+ * exercise: lazy append reverse
+ ********************************************************************)
+
+(* We prove the result by induction on the length of xs, for any accumulator.
+
+   If xs is empty, ys has exactly one element y by assumption. The helper
+   returns lazy (Cons (y, acc)), whose list is y :: to_list acc. This is
+   to_list xs @ List.rev ys @ to_list acc.
+
+   Otherwise, forcing xs gives Cons (x, xs'), and ys is y :: ys'. The helper
+   emits x and calls itself on xs', ys', and lazy (Cons (y, acc)). Each input
+   loses one element, so ys' still has exactly one more element than xs'.
+   Thus the same length condition holds at every call, including the base case.
+
+   By induction, the list represented by the tail is
+   to_list xs' @ List.rev ys' @ (y :: to_list acc).
+   Since List.rev (y :: ys') = List.rev ys' @ [y], prepending x gives
+   to_list xs @ List.rev ys @ to_list acc.
+*)
